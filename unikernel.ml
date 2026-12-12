@@ -227,8 +227,8 @@ struct
           msg Cstruct.hexdump_pp cs);
         Lwt.return fragments
       | Ok (hdr, payload) ->
-        let fragments, _packet = Fragments.process fragments now hdr payload in
-        let packet = Nat.of_ipv4 hdr payload in
+        let fragments, packet = Fragments.process fragments now hdr payload in
+        let packet = Option.bind packet (fun (hdr, payload) -> Nat.of_ipv4 hdr payload) in
         let packet = Option.map (Mirage_nat_lru.translate table) packet in
         let packet = Option.map Result.to_option packet in
         Option.iter (push % Option.some) (Option.join packet);
